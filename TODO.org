@@ -1,0 +1,40 @@
+#+title:       Fancy Joiner: ideas for improvement
+#+author:      flandrew
+#+language:    en
+#+options:     toc:nil num:nil
+
+* TODO Improvements
+
+** TODO [#B] It should split 2>&1 (and similar constructions) after the 1, not the &
+
+** TODO [#B] Non-recognition of quoted text
+
+** TODO [#C] A corner case of =case-esac= is not recognized when forward-joining
+
+This:
+#+begin_src bash
+case "$1" in
+    x)
+        echo x ;;
+esac
+#+end_src
+
+is forward-joined into this:
+#+begin_src bash
+case "$1" in
+    x); echo x ;;
+esac
+#+end_src
+
+while it should be this (no semicolon):
+#+begin_src bash
+case "$1" in
+    x) echo x ;;
+esac
+#+end_src
+
+I thought it wasn’t trivial to detect that the closed parenthesis belonged to a =case= statement rather than, say, a subshell, in which case the semicolon would be needed. (We’d have to detect a =[;&]+= or =[ ]in *$= in the last non-empty preceding line, or something like that.)
+
+If someone knows of some way of dealing with any of these that isn’t overly complicated, let me know.
+
+Also: no idea how it works with other shells, since I haven't tested it. But I suppose the closer it is to Bash, the better. So it might work just fine with Dash (what =/bin/sh= usually points to) and Zsh. And probably not much with, say, Oil or Scsh.

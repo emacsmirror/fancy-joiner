@@ -1,0 +1,458 @@
+;;; fancy-joiner.el --- Join/split lines like a pro in Bash, Org, and more -*- lexical-binding: t -*-
+
+;; SPDX-FileCopyrightText:  © flandrew <https://keyoxide.org/191F5B3E212EF1E515C19918AF32B9A5C1CCCB2D>
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;---------------------------------------------------------------------------
+;; Author:            flandrew
+;; Created:           2021-06-14
+;; Version:           0.5.0
+;; Homepage:          <https://flandrew.srht.site/listful/software.html>
+;; Keywords:          convenience, tools, editing, outlines
+;; Package-Requires:  ((emacs "25.1"))
+;;---------------------------------------------------------------------------
+
+;; This file is part of Fancy Joiner, which is NOT part of GNU Emacs.
+
+;; This program is free software: you can redistribute it and/or modify it
+;; under the terms of the GNU General Public License as published by the Free
+;; Software Foundation, either version 3 of the License, or (at your option)
+;; any later version.
+;;
+;; This program is distributed in the hope that it will be useful, but WITHOUT
+;; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+;; FITNESS FOR A PARTICULAR PURPOSE. For more details, see the full license at
+;; either LICENSES/GPL-3.0-or-later.txt or <https://www.gnu.org/licenses/>.
+
+;;; Commentary:
+;;
+;; Fancy Joiner helps you join (and split) lines of text or code in
+;; intelligent ways. It's particularly well-suited for use in shell-script
+;; and org modes.
+;;
+;;;; For all the details, please do see the README
+;;
+;; Open it easily with any of the below:
+;;   (find-file-read-only              "README.org")   <--- C-x C-e here¹, or
+;;   (find-file-read-only-other-frame  "README.org")   <--- C-x C-e here¹, or
+;;   (find-file-read-only-other-window "README.org")   <--- C-x C-e here¹
+;;
+;; or read it online:
+;;   <https://flandrew.srht.site/listful/sw-emacs-fancy-joiner.html>
+;;
+;; ¹ or the key that ‘eval-last-sexp’ is bound to, if not C-x C-e.
+;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;; Acknowledgments:
+;;
+;; Function ‘fj-zap-up-to-space’ was adapted from misc.el's ‘zap-up-to-char’.
+;;
+;; About misc.el:
+;;   SPDX-FileCopyrightText:  © Free Software Foundation, Inc.
+;;   SPDX-License-Identifier: GPL-3.0-or-later
+;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+
+;;; Code:
+;;;; User options
+
+(defgroup fancy-joiner nil
+  (eval-when-compile
+    (lm-summary (or load-file-name buffer-file-name)))
+  :group 'convenience
+  :link  '(emacs-library-link :tag "Lisp file" "fancy-joiner.el")
+  :link  `(file-link :tag "README.org"
+                     ,(expand-file-name "README.org"
+                                        (file-name-directory
+                                         (or load-file-name
+                                             buffer-file-name))))
+  :link  `(url-link  :tag "Homepage"
+                     ,(format "%s-%s.html"
+                              "https://flandrew.srht.site/listful/sw-emacs"
+                              "fancy-joiner")))
+
+(defcustom fj-leave-pipes-at-eol t
+  "In ‘sh-mode’, whether to leave pipes at end of line after an ‘fj-split’.
+
+Suppose you have this piece of code:
+        echo things | tr -d s | sed 's/$/y/'
+
+If non-nil, after fj-splitting your code looks like this:
+        echo things |
+            tr -d s |
+            sed 's/$/y/'
+
+If nil, after fj-splitting your code looks like this:
+        echo things \\
+            | tr -d s \\
+            | sed 's/$/y/'
+
+Although the latter seems to be more popular, the author prefers
+the former, and believes that the latter’s popularity is mostly due
+to people not knowing that pipes can be left alone just fine at the
+end of the line."
+  :type  'boolean
+  :group 'fancy-joiner)
+
+(defcustom fj-aggressive-indent-when-split-backward-in-sh-mode nil
+  "If ‘aggressive-indent-mode’ is installed, when non-nil, force indent.
+So we’ll try to indent at every press of ‘fj-split-backward’. This
+means greater chance to see it indented when you hold the key down
+to split many lines, but it may come at the cost of a delayed
+response.
+
+Note that aggressive-indent-mode would respond fine after each
+operation if they are discrete and have a bit of time between them,
+so this option is probably only useful if you often hold down the
+key to split larger chunks of texts and prefer to make sure it gets
+indented, in spite of a greater lag."
+  :type  'boolean
+  :group 'fancy-joiner)
+
+(defcustom fj-aggressive-indent-when-split-forward-in-sh-mode nil
+  "If ‘aggressive-indent-mode’ is installed, when non-nil, force indent.
+So we’ll try to indent at every press of ‘fj-split-forward’. This
+means greater chance to see it indented when you hold the key down
+to split many lines, but it may come at the cost of a delayed
+response.
+
+Note that ‘aggressive-indent-mode’ would respond fine after each
+operation if they are discrete and have a bit of time between them,
+so this option is probably only useful if you often hold down the
+key to split larger chunks of texts and prefer to make sure it gets
+indented, in spite of a greater lag."
+  :type  'boolean
+  :group 'fancy-joiner)
+
+
+;;;; Commands
+;;;;; Minor modes
+
+;; Note: I had a problem with one or another shifted key being automatically
+;; “translated” into its non-shifted version, thereby not triggering the right
+;; command. I’m not sure of what exactly influences this, but there seems to
+;; be some such translated issue when using keyboard notation (such as M-J, or
+;; even M-S-j. Using vector notation solved it for me.
+
+;;;;;; non-sh
+
+(defvar fancy-joiner-non-sh-mode-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map [(meta    shift ?j)] 'fj-join-backward)
+    (define-key map [(meta          ?j)] 'fj-join-forward)
+    (define-key map [(super   shift ?j)] 'fj-absorb-backward)
+    (define-key map [(super         ?j)] 'fj-absorb-forward)
+    map))
+
+;;;###autoload
+(define-minor-mode fancy-joiner-non-sh-mode
+  "Enable keys for ‘fancy-joiner’ everywhere but in ‘sh-mode’."
+  nil " fj" fancy-joiner-non-sh-mode-map)
+
+(defun fancy-joiner--turn-on-non-sh-mode ()
+  "Enable ‘fancy-joiner-non-sh-mode’ globally."
+  (or (derived-mode-p #'sh-mode)
+      (derived-mode-p #'dired-mode)
+      (derived-mode-p #'special-mode)
+      (fancy-joiner-non-sh-mode)))
+
+;;;###autoload
+(define-globalized-minor-mode global-fancy-joiner-non-sh-mode
+  fancy-joiner-non-sh-mode  fancy-joiner--turn-on-non-sh-mode
+  :group 'fancy-joiner)
+
+
+;;;;;; sh
+
+(defvar fancy-joiner-sh-mode-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map [(meta    shift ?j)] 'fj-join-backward)
+    (define-key map [(meta          ?j)] 'fj-join-forward)
+    (define-key map [(super   shift ?j)] 'fj-absorb-backward)
+    (define-key map [(super         ?j)] 'fj-absorb-forward)
+    (define-key map [(control shift ?j)] 'fj-split-backward)
+    (define-key map [(control       ?j)] 'fj-split-forward)
+    map))
+
+;;;###autoload
+(define-minor-mode fancy-joiner-sh-mode
+  "Enable keys for ‘fancy-joiner’ in ‘sh-mode’."
+  nil " fj" fancy-joiner-sh-mode-map)
+
+(defun fancy-joiner--turn-on-sh-mode ()
+  "Enable ‘fancy-joiner-sh-mode’ globally."
+  (when (derived-mode-p #'sh-mode)
+    (fancy-joiner-sh-mode)))
+
+;;;###autoload
+(define-globalized-minor-mode global-fancy-joiner-sh-mode
+  fancy-joiner-sh-mode  fancy-joiner--turn-on-sh-mode
+  :group 'fancy-joiner)
+
+
+;;;;; Main commands
+
+;;;###autoload
+(defun fj-join-forward ()
+  "Join current line with next line, removing spaces.
+When not in ‘shell-script-mode’, this is essentially the same
+as (join-line t). When in ‘shell-script-mode’ but outside comments,
+it automagically manages the insertion of [;|&] and other such
+end-of-command markers; inside comments, it works like an improved
+‘fj-absorb-forward’."
+  (interactive)
+  (fj-join 'forward))
+
+;;;###autoload
+(defun fj-join-backward ()
+  "Join current line with previous line, removing spaces.
+When not in ‘shell-script-mode’, this is essentially the same
+as (join-line nil). When in ‘shell-script-mode’ but outside
+comments, it automagically manages the insertion of [;|&] and other
+such end-of-command markers; inside comments, it works like an
+improved ‘fj-absorb-backward’."
+  (interactive)
+  (fj-join))
+
+;;;###autoload
+(defun fj-absorb-forward ()
+  "Join current line with next line, removing various characters.
+It removes dashes, asterisks, pluses, and other markers present at
+the beginning of the next line if they were followed by at least a
+space. Handy to quickly merge sequential org headings, items in org
+lists, comment characters ([;#]), etc.
+
+In ‘shell-script-mode’, it only makes sense to use it in commented
+lines. But since ‘fj-join-forward’ does the same job in this case,
+you don’t really need it, so you can do all joinings with the same
+key."
+  (interactive)
+  (fj-join-forward)
+  ;; No zapping in sh-mode, because the fj-join above is already detecting
+  ;; commented lines (see cm•cm), and zapping would end up killing an extra
+  ;; word — so we correct that. There doesn’t seem to be any other case for
+  ;; zapping/absorbing in sh-mode other than commented lines.
+  (pcase major-mode
+    ('sh-mode (ignore))
+    (_        (fj-zap-up-to-space))))
+
+;;;###autoload
+(defun fj-absorb-backward ()
+  "Join current line with previous line, removing various characters.
+It removes dashes, asterisks, pluses, and other markers present at
+the beginning of the next line if they were followed by at least a
+space. Handy to quickly merge sequential org headings, items in org
+lists, comment characters ([;#]), etc.
+
+In ‘shell-script-mode’, it only makes sense to use it in commented
+lines. But since ‘fj-join-backward’ does the same job in this case,
+you don’t really need it, so you can do all joinings with the same
+key."
+  (interactive)
+  (fj-join-backward)
+  ;; No zapping in sh-mode, because the fj-join above is already detecting
+  ;; commented lines (see cm•cm), and zapping would end up killing an extra
+  ;; word — so we correct that. There doesn’t seem to be any other case for
+  ;; zapping/absorbing in sh-mode other than commented lines.
+  (pcase major-mode
+    ('sh-mode (ignore))
+    (_        (fj-zap-up-to-space))))
+
+;;;###autoload
+(defun fj-split-forward ()
+  "Split in two a line containing multiple commands in ‘sh-mode’.
+It tries to be roughly the opposite of what the result of
+‘fj-join-forward’ is. To use it, point must be at the left of a
+splitting combination of characters such as [&|;] or the first part
+of a case-esac statement."
+  (interactive)
+  (fj-split 'forward))
+
+;;;###autoload
+(defun fj-split-backward ()
+  "Split in two a line containing multiple commands in ‘sh-mode’.
+It tries to be roughly the opposite of what the result of
+‘fj-join-backward’ is. To use it, point must be at the right of a
+splitting combination of characters such as [&|;] or the first part
+of a case-esac statement."
+  (interactive)
+  (fj-split))
+
+
+;;;;; Core
+
+(defun fj-join (&optional bool)
+  "Join lines autodetecting context. In ‘sh-mode’, deal with semicolons.
+
+If BOOL is non-nil, do it forward.
+If BOOL is     nil, do it backward.
+
+Note that there’s no attempt to fix indentation.
+So it works best when using some nice indentation package such as
+‘aggressive-indent-mode’."
+  (interactive)
+  (pcase major-mode
+    ('sh-mode
+     (join-line bool)
+     (when (looking-back "[^;];" (point-at-bol))
+       (delete-char -1))
+     (let* ((bol•   (looking-back (rx  bol (0+ blank)) (point-at-bol)))
+            (•eol   (looking-at   (rx (0+ blank) eol)))
+            (cm•cm  (and (looking-at   " *#")
+                         (looking-back "#.*" (point-at-bol))))
+            (•}     (and (looking-at "}")
+                         (not (looking-back
+                               (rx (or bol (in ";&|")) (0+ blank))
+                               (point-at-bol)))))
+            ({•     (looking-back "[{]"    (point-at-bol)))
+            (•cp    (looking-at   (rx (0+ blank) ")")))
+            (op•    (looking-back "[(]"    (point-at-bol)))
+            (opcp•  (looking-back "[(][)]" (point-at-bol)))
+            (bs•    (looking-back "[\\]"   (point-at-bol)))
+            (|&•    (looking-back "[|&]"   (point-at-bol)))
+            (sc×2•  (looking-back ";;"     (point-at-bol)))
+            (•sc×2  (looking-at " *;;"))
+            (•|&    (looking-at " *[|&]"))
+            (word  `("do" "elif" "else" "if" "in" "then"))
+            (wd•    (looking-back (regexp-opt word 'words) (point-at-bol))))
+
+       (cond (bs•    (delete-char 1) (delete-char -1))
+             ((or  bol• •eol •cp op• |&• sc×2• •sc×2 •|& opcp• wd•) (ignore))
+             ;; We act like a smarter fj-absorb if a comment is found, since
+             ;; we try to detect if we are already inside a comment.
+             (cm•cm  (fj-zap-up-to-space))
+             ;; (•cp    (delete-char 1)) ; why did I add that?
+             (•}     (insert " ;"))
+             ({•     (insert " "))
+             (t      (insert ";")))))
+    (_ (join-line bool))))
+
+(defun fj-split (&optional bool)
+  "Split lines autodetecting context. In ‘sh-mode’, deal with semicolons.
+
+If BOOL is non-nil, do it forward.
+If BOOL is     nil, do it backward.
+
+Note that there’s no attempt to fix indentation.
+So it works best when using some nice indentation package such as
+‘aggressive-indent-mode’."
+  (interactive)
+  (pcase major-mode
+    ('sh-mode
+     (let* ((tr  '(";;&"))
+            (db  '(";;"  ";&"  "&&"  "&|"  "|&"   "||"))
+            (sg  '(";"         "&"         "|"        ))
+            ({sp (rx "{" blank))
+            (cs  (rx bow "case" (1+ blank) (1+ (not (in ";&|")))
+                     (1+ blank) "in" blank))
+            (re  (concat (regexp-opt sg) "\\|" {sp "\\|" cs)))
+       ;; Not used, but left here as reference.
+       (ignore tr db)
+       ;; Unifying backward and forward didn’t work so well. So I separate
+       ;; them, in spite of some repetition.
+       (pcase bool
+         ;; Splitting backward
+         ('nil
+          (when (re-search-backward re (point-at-bol) t 1)
+            (let ((sc×2•&     (looking-back ";;"    (point-at-bol)))
+                  (sc&|•sc&|  (looking-back "[;&|]" (point-at-bol)))
+                  (•|         (looking-at   "|"))
+                  (•{&        (looking-at   "[{&]"))
+                  (•sc        (looking-at   ";"))
+                  (•case      (looking-at   "case")))
+              (cond (sc×2•&     (fj--fob 1 1 3))
+                    (sc&|•sc&|  (if (not (looking-at "[&|][[:blank:]]*{"))
+                                    (fj--fob 1 1 2)
+                                  (backward-char 1)
+                                  (fj-split)))
+                    (•|         (if (looking-at (rx "|" (0+ blank) "{"))
+                                    (fj-split)
+                                  (if fj-leave-pipes-at-eol
+                                      (fj--fob 1 1 1)
+                                    (open-line 1)
+                                    (insert "\\"))))
+                    (•{&        (fj--fob 1 1 1))
+                    (•sc        (delete-char 1)
+                                (open-line 1))
+                    (•case      (re-search-forward (rx blank "in" blank)
+                                                   (point-at-eol) t 1)
+                                (fj--fob 0 1 3))))
+            (delete-trailing-whitespace (point-at-bol) (point-at-eol))
+            (and fj-aggressive-indent-when-split-backward-in-sh-mode
+                 (fboundp 'aggressive-indent-indent-defun)
+                 (aggressive-indent-indent-defun))))
+
+         ;; Splitting forward
+         (_
+          (when (re-search-forward re (point-at-eol) t 1)
+            (let ((sc•sc&     (looking-at   ";&"))
+                  (sc&|•sc&|  (looking-at   "[;&|]"))
+                  (|•         (looking-back "|"    (point-at-bol)))
+                  (sc•        (looking-back ";"    (point-at-bol)))
+                  (amp•       (looking-back "&"    (point-at-bol)))
+                  ({insp•     (looking-back (rx (or "{" "in") blank)
+                                            (point-at-bol))))
+              (cond (sc•sc&     (fj--fob 2 1 0 'fl))
+                    (sc&|•sc&|  (if (not (looking-at "[&|][[:blank:]]*{"))
+                                    (fj--fob 1 1 0 'fl)
+                                  (forward-char 1)
+                                  (fj-split 'forward)))
+                    (|•         (if (or (looking-at   (rx (0+ blank) "{"))
+                                        (looking-back (rx bol (0+ blank) "|")
+                                                      (point-at-bol)))
+                                    (fj-split 'forward)
+                                  (unless fj-leave-pipes-at-eol
+                                    (backward-char 1)
+                                    (insert "\\"))
+                                  (fj--fob 0 1 0 'fl)))
+                    (sc•        (delete-char -1)
+                                (fj--fob 0 1 0 'fl))
+                    (amp•       (fj--fob 0 1 0 'fl))
+                    ({insp•     (fj--fob 0 1 0 'fl))))
+            (and fj-aggressive-indent-when-split-forward-in-sh-mode
+                 (fboundp 'aggressive-indent-indent-defun)
+                 (aggressive-indent-indent-defun)))))))
+    ;; Other modes
+    (_ (ignore))))
+
+(defun fj-zap-up-to-space ()
+  "Delete everything up to the next space, not included."
+  (interactive)
+  (kill-region (point) (progn
+                         (forward-char 1)
+                         (unwind-protect
+                             (search-forward " " nil nil 1)
+                           (backward-char 1))
+                         (point))))
+
+
+;;;; Helper functions
+
+(defun fj--fob (&optional f o b fl)
+  "Forward F characters, open O lines, backward B characters.
+When one or more of F, O or B are nil, they default to 1.
+When FL is non-nil, delete trailing whitespace and then move point
+to the beginning of the next line."
+  (forward-char  (or f 1))
+  (open-line     (or o 1))
+  (backward-char (or b 1))
+  (when fl
+    (delete-trailing-whitespace (point-at-bol) (point-at-eol))
+    (forward-line 1)))
+
+
+;;;; Wrapping up
+
+(provide 'fancy-joiner)
+
+;; Local Variables:
+;; coding:                     utf-8
+;; indent-tabs-mode:           nil
+;; sentence-end-double-space:  nil
+;; outline-regexp:             ";;;;* "
+;; End:
+
+;;; fancy-joiner.el ends here

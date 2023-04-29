@@ -1,0 +1,274 @@
+#+title: Fancy Joiner
+#+options: toc:nil num:nil
+#+toc: headlines t
+
+/(Note: the animated gifs here may not show properly if you're seeing this as =README.org= instead of HTML.)/
+
+* Overview
+
+Fancy Joiner is an Emacs package that helps you join (and split) lines of text or code in intelligent ways.
+
+#+caption: Fancy-joining forward, then fancy-splitting backward (in Bash)
+#+attr_html: :alt fj-join-forward-split-backward :title Whoa! :align center
+[[./img/fj-join-forward-split-backward.gif]]
+
+It’s meant for interactive use, so it’s a good idea to bind some keys. Six commands, six keys — I use them all. I explain them below.
+
+They behave differently when you are in =shell-script-mode= (alias: =sh-mode=).
+
+| Direction | Joining          | Absorbing          | Splitting         |
+|-----------+------------------+--------------------+-------------------|
+| Forward   | fj-join-forward  | fj-absorb-forward  | fj-split-forward  |
+| Backward  | fj-join-backward | fj-absorb-backward | fj-split-backward |
+
+** Joining
+
+#+caption: Fancy-joining forward
+#+attr_html: :alt fj-join-forward :title No more typing semicolons :align center
+[[./img/fj-join-forward.gif]]
+
+#+caption: Fancy-joining backward
+#+attr_html: :alt fj-join-backward :title No more typing semicolons :align center
+[[./img/fj-join-backward.gif]]
+
+Keybindings that I use: {{{kbd(M-S-j)}}} and {{{kbd(M-j)}}} for backward and forward, respectively.\\
+("M" is the {{{kbd(Alt)}}} key)
+
+*** In other modes
+Joins current line with previous (or next) line, removing spaces.
+
+This is essentially the same as Emacs’ =join-line= function, which is extremely useful. It nukes the newline and every space between the end of the previous line and this one (or between the end of this line and the next).
+
+*** In shell-script-mode
+The same — but adds semicolons as needed, so that commands are properly separated. You can then transform blocks of text into one-liners, or at least condense part of your code without manually adding semicolons.
+
+Let me show you an exaggerated example. Suppose you have these lines of Bash:
+
+#+begin_src bash
+fun() {
+    ((42<21)) || {
+        echo "Fancy Joiner is great!"
+        [[ "A" == "A" ]] &&
+            echo "use-package fancy-joiner"
+        case "$#" in
+            0) echo Hello ;;
+            ,*) echo World
+        esac
+        echo "That’s it."
+    }
+    if ((4>2))
+    then echo Hello
+    elif ((40<2))
+    then echo World
+    else :
+    fi
+    echo things &
+    echo more things;
+    echo less things
+    for num in 10 100 1000
+    do echo "${#num}"
+    done
+    [[ "Fancy Joiner is great" ]] && {
+        (seq 3
+         echo "..."
+         echo "Get Fancy Joiner") |
+            sed '$ s/$/ right now!/'
+    } || {
+        echo "Let’s check some pipes"
+        echo things \
+            | tr -d s \
+            | sed 's/$/y/'
+        echo "Let’s check some more pipes"
+        echo things |
+            tr -d s |
+            sed 's/$/y/'
+    }
+}
+#+end_src
+
+and that you’d like to fit it all in one line. If you go to the first line of the function and keep pressed the key for =fj-join-forward=, you’ll quickly see it turn into a single line.
+# #+begin_src bash
+# fun() { ((42<21)) || { echo "Fancy Joiner is great!"; [[ "A" == "A" ]] && echo "use-package fancy-joiner"; case "$#" in 0) echo Hello ;; *) echo World; esac; echo "That’s it." ;}; if ((4>2)); then echo Hello; elif ((40<2)); then echo World; else :; fi; echo things & echo more things; echo less things; for num in 10 100 1000; do echo "${#num}"; done; [[ "Fancy Joiner is great" ]] && { (seq 3; echo "..."; echo "Get Fancy Joiner") | sed '$ s/$/ right now!/' ;} || { echo "Let’s check some pipes"; echo things | tr -d s | sed 's/$/y/'; echo "Let’s check some more pipes"; echo things | tr -d s | sed 's/$/y/' ;} ;}
+# #+end_src
+
+(Since in one line this would flow to the right of the screen when exported to HTML, some strategic line breaks were added below at some points.)
+
+#+begin_src bash
+fun() {
+    ((42<21)) || { echo "Fancy Joiner is great!"
+                   [[ "A" == "A" ]] && echo "use-package fancy-joiner"
+                   case "$#" in 0) echo Hello ;; *) echo World; esac
+                   echo "That’s it." ;}
+    if ((4>2)); then echo Hello; elif ((40<2)); then echo World; else :; fi
+    echo things & echo more things; echo less things
+    for num in 10 100 1000; do echo "${#num}"; done;
+    [[ "Fancy Joiner is great" ]] && { (seq 3; echo "..."; echo "Get it") |
+                                           sed '$ s/$/ right now!/' ;} || {
+        echo "Let’s check some pipes"; echo things | tr -d s | sed 's/$/y/'
+        echo "Let’s check some more pipes"; echo things | tr -d s |
+            sed 's/$/y/' ;} ;}
+#+end_src
+
+Hate this unreadable nest of echos and want everything spread out? That’s what =fj-split= does.
+
+** Splitting
+
+#+caption: Fancy-splitting forward
+#+attr_html: :alt fj-split-forward :title No more deleting semicolons :align center
+[[./img/fj-split-forward.gif]]
+
+#+caption: Fancy-splitting backward
+#+attr_html: :alt fj-split-backward :title No more deleting semicolons :align center
+[[./img/fj-split-backward.gif]]
+
+Keybindings that I use: {{{kbd(C-S-j)}}} and {{{kbd(C-j)}}} for backward and forward, respectively.\\
+("C" is the {{{kbd(Ctrl)}}} key)
+
+*** In other modes
+Not implemented.
+
+*** In shell-script-mode
+The opposite of joining.
+
+Note that it relies on the great =aggressive-indent-mode= (by Artur Malabarba) to make sure that the second part of the split line is automatically indented. So do have that on. (I find it unthinkable not to use it.)
+
+You can choose whether to split pipes like this:
+
+#+begin_src bash
+echo things |
+    tr -d s |
+    sed 's/$/y/'
+#+end_src
+
+or like this:
+#+begin_src bash
+echo things \
+    | tr -d s \
+    | sed 's/$/y/'
+#+end_src
+
+Although the latter seems more popular, I personally prefer the former, and believe that the latter’s popularity is mostly due to people not knowing that pipes can be left alone just fine at the end of the line.
+
+But you can choose.
+
+** Absorbing
+
+#+caption: Fancy-absorbing forward
+#+attr_html: :alt fj-absorb-forward :title Autodetection and removal of leading characters :align center
+[[./img/fj-absorb-forward.gif]]
+
+#+caption: Fancy-absorbing backward
+#+attr_html: :alt fj-absorb-backward :title Autodetection and removal of leading characters :align center
+[[./img/fj-absorb-backward.gif]]
+
+Keybindings that I use: {{{kbd(s-S-j)}}} and {{{kbd(s-j)}}} for backward and forward, respectively.\\
+("s" is the {{{kbd(Super)}}} key — shown as a Windows logo in some keyboards)
+
+*** In all modes
+What it does is join the previous (or next) line while removing dashes, asterisks, pluses, and other markers present at the beginning of the second line if they were followed by at least a space.
+
+This is handy to quickly merge sequential org headings, items in org lists, comment characters ({{{kbd(;)}}} {{{kbd(#)}}}), etc.
+
+Running it repeatedly on these lines:
+#+begin_src org
+,* This
+,* is
+,* an
+,* org
+,* heading,
+# and
+# these
+# are
+;; commented
+;; lines,
+- and
+  - also
+  - lists.
+#+end_src
+
+gives you this:
+#+begin_src org
+,* This is an org heading,
+# and these are
+;; commented lines,
+- and also lists.
+#+end_src
+
+which could be continued to just this:
+#+begin_src org
+,* This is an org heading, and these are commented lines, and also lists.
+#+end_src
+
+Note: in =sh-mode=, when in commented lines, =fj-join= behaves like =fj-absorb=.
+
+* Installation
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
+
+Having downloaded and installed the package and its dependencies, adapt the configurations below to your =init.el= file.
+
+#+begin_src emacs-lisp
+(use-package fancy-joiner
+  :commands (global-fancy-joiner-non-sh-mode
+             global-fancy-joiner-sh-mode
+             fancy-joiner-non-sh-mode
+             fancy-joiner-sh-mode)
+  :config
+  (global-fancy-joiner-non-sh-mode)
+  (global-fancy-joiner-sh-mode))
+#+end_src
+
+Or you can keybind them directly as you wish.
+Example using the default keybindings from the fancy-joiner modes:
+#+begin_src emacs-lisp
+(use-package fancy-joiner
+  :bind* (([(meta     shift ?j)] . fj-join-backward)
+          ([(meta           ?j)] . fj-join-forward)
+          ([(super    shift ?j)] . fj-absorb-backward)
+          ([(super          ?j)] . fj-absorb-forward)))
+
+(use-package sh-script
+  :bind  (:map sh-mode-map
+          ([(control  shift ?j)] . fj-split-backward)
+          ([(control        ?j)] . fj-split-forward)))
+#+end_src
+
+We have here:
+| Key     | Action    | Notes                                            |
+|---------+-----------+--------------------------------------------------|
+| meta    | join      | in Bash, also contextually auto-detects “absorb” |
+| super   | absorb    |                                                  |
+| control | split     |                                                  |
+| shifted | backwards |                                                  |
+
+Alternatively, if you don’t have ‘use-package’:
+#+begin_src emacs-lisp
+(require 'fancy-joiner)
+(global-fancy-joiner-non-sh-mode)
+(global-fancy-joiner-sh-mode)
+#+end_src
+
+* Limitations
+
+Not many, apparently. But these have been noticed:
+
+1. It doesn’t detect the boundaries of quoted texts. Therefore, it could inadvertently join or split lines in there. So use with caution around quoted text, especially if it contains the characters =[;&|{]= or a sentence containing "case ... in".
+
+2. If you run it mixing commented and non-commented lines, it will absorb the comments as if it were code. So use with caution around comments.
+
+3. A few other minor points brought up in the =TODO.org=.
+
+* Contributing
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
+
+* License
+
+This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
+
+Therefore, license and copyright information can be found in:
+- each file's comment header, or
+- an adjacent file of the same name with the additional extension =.license=, or
+- the =.reuse/dep5= file
+
+The full text of the licenses can be found in the =LICENSES= subdirectory.

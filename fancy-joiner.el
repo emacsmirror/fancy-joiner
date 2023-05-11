@@ -57,6 +57,10 @@
 
 
 ;;; Code:
+;;;; Libraries
+(require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’
+
+
 ;;;; User options
 
 (defgroup fancy-joiner nil

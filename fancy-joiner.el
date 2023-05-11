@@ -78,6 +78,11 @@
                               "https://flandrew.srht.site/listful/sw-emacs"
                               "fancy-joiner")))
 
+(defconst fj-version
+  (eval-when-compile
+    (lm-version (or load-file-name buffer-file-name)))
+  "This version of Fancy Joiner.")
+
 (defcustom fj-leave-pipes-at-eol t
   "In ‘sh-mode’, whether to leave pipes at end of line after an ‘fj-split’.
 

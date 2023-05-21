@@ -5,6 +5,9 @@
 /(Note: if you're seeing this as a local =README.org= instead of [[https://flandrew.srht.site/listful/sw-emacs-fancy-joiner.html][online as HTML]], the animated gifs may not be rendered properly, and the images may be altogether missing.)/
 
 * Overview
+:PROPERTIES:
+:custom_id:          overview
+:END:
 
 Fancy Joiner is an Emacs package that helps you join (and split) lines of text or code in intelligent ways.
 
@@ -22,6 +25,9 @@ They behave differently when you are in =shell-script-mode= (alias: =sh-mode=).
 | Backward  | fj-join-backward | fj-absorb-backward | fj-split-backward |
 
 ** Joining
+:PROPERTIES:
+:custom_id:          joining
+:END:
 
 #+caption: Fancy-joining forward
 #+attr_html: :alt fj-join-forward :title No more typing semicolons :align center
@@ -35,11 +41,17 @@ Keybindings that I use: {{{kbd(M-S-j)}}} and {{{kbd(M-j)}}} for backward and for
 ("M" is the {{{kbd(Alt)}}} key)
 
 *** In other modes
+:PROPERTIES:
+:custom_id:          joining-in-other-modes
+:END:
 Joins current line with previous (or next) line, removing spaces.
 
 This is essentially the same as Emacs’ =join-line= function, which is extremely useful. It nukes the newline and every space between the end of the previous line and this one (or between the end of this line and the next).
 
 *** In shell-script-mode
+:PROPERTIES:
+:custom_id:          joining-in-shell-script-mode
+:END:
 The same — but adds semicolons as needed, so that commands are properly separated. You can then transform blocks of text into one-liners, or at least condense part of your code without manually adding semicolons.
 
 Let me show you an exaggerated example. Suppose you have these lines of Bash:
@@ -112,6 +124,9 @@ fun() {
 Hate this unreadable nest of echos and want everything spread out? That’s what =fj-split= does.
 
 ** Splitting
+:PROPERTIES:
+:custom_id:          splitting
+:END:
 
 #+caption: Fancy-splitting forward
 #+attr_html: :alt fj-split-forward :title No more deleting semicolons :align center
@@ -125,9 +140,15 @@ Keybindings that I use: {{{kbd(C-S-j)}}} and {{{kbd(C-j)}}} for backward and for
 ("C" is the {{{kbd(Ctrl)}}} key)
 
 *** In other modes
+:PROPERTIES:
+:custom_id:          splitting-in-other-modes
+:END:
 Not implemented.
 
 *** In shell-script-mode
+:PROPERTIES:
+:custom_id:          splitting-in-shell-script-mode
+:END:
 The opposite of joining.
 
 Note that it relies on the great =aggressive-indent-mode= (by Artur Malabarba) to make sure that the second part of the split line is automatically indented. So do have that on. (I find it unthinkable not to use it.)
@@ -152,6 +173,9 @@ Although the latter seems more popular, I personally prefer the former, and beli
 But you can choose.
 
 ** Absorbing
+:PROPERTIES:
+:custom_id:          absorbing
+:END:
 
 #+caption: Fancy-absorbing forward
 #+attr_html: :alt fj-absorb-forward :title Autodetection and removal of leading characters :align center
@@ -165,6 +189,9 @@ Keybindings that I use: {{{kbd(s-S-j)}}} and {{{kbd(s-j)}}} for backward and for
 ("s" is the {{{kbd(Super)}}} key — shown as a Windows logo in some keyboards)
 
 *** In all modes
+:PROPERTIES:
+:custom_id:          in-all-modes
+:END:
 What it does is join the previous (or next) line while removing dashes, asterisks, pluses, and other markers present at the beginning of the second line if they were followed by at least a space.
 
 This is handy to quickly merge sequential org headings, items in org lists, comment characters ({{{kbd(;)}}} {{{kbd(#)}}}), etc.
@@ -202,6 +229,9 @@ which could be continued to just this:
 Note: in =sh-mode=, when in commented lines, =fj-join= behaves like =fj-absorb=.
 
 * Installation
+:PROPERTIES:
+:custom_id:          installation
+:END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
 
@@ -249,6 +279,9 @@ Alternatively, if you don’t have ‘use-package’:
 #+end_src
 
 * Limitations
+:PROPERTIES:
+:custom_id:          limitations
+:END:
 
 Not many, apparently. But these have been noticed:
 
@@ -259,10 +292,16 @@ Not many, apparently. But these have been noticed:
 3. A few other minor points brought up in the =TODO.org=.
 
 * Contributing
+:PROPERTIES:
+:custom_id:          contributing
+:END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
 
 * License
+:PROPERTIES:
+:custom_id:          license
+:END:
 
 This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
 

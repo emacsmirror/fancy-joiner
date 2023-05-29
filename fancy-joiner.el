@@ -243,10 +243,10 @@ this case, you don’t really need it, so you can do all joinings
 with the same key."
   (interactive)
   (fancy-joiner-join-forward)
-  ;; No zapping in sh-mode, because the fancy-joiner-join above is already detecting
-  ;; commented lines (see cm•cm), and zapping would end up killing an extra
-  ;; word — so we correct that. There doesn’t seem to be any other case for
-  ;; zapping/absorbing in sh-mode other than commented lines.
+  ;; No zapping in sh-mode, because the fancy-joiner-join above is already
+  ;; detecting commented lines (see cm•cm), and zapping would end up killing
+  ;; an extra word — so we correct that. There doesn’t seem to be any other
+  ;; case for zapping/absorbing in sh-mode other than commented lines.
   (pcase major-mode
     ('sh-mode (ignore))
     (_        (fancy-joiner-zap-up-to-space))))

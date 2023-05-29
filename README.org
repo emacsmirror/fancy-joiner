@@ -12,17 +12,17 @@
 Fancy Joiner is an Emacs package that helps you join (and split) lines of text or code in intelligent ways.
 
 #+caption: Fancy-joining forward, then fancy-splitting backward (in Bash)
-#+attr_html: :alt fj-join-forward-split-backward :title Whoa! :align center
+#+attr_html: :alt join-forward-split-backward :title Whoa! :align center
 [[./img/fj-join-forward-split-backward.gif]]
 
 It’s meant for interactive use, so it’s a good idea to bind some keys. Six commands, six keys — I use them all. I explain them below.
 
 They behave differently when you are in =shell-script-mode= (alias: =sh-mode=).
 
-| Direction | Joining          | Absorbing          | Splitting         |
-|-----------+------------------+--------------------+-------------------|
-| Forward   | fj-join-forward  | fj-absorb-forward  | fj-split-forward  |
-| Backward  | fj-join-backward | fj-absorb-backward | fj-split-backward |
+| Direction | Joining                    | Absorbing                    | Splitting                   |
+|-----------+----------------------------+------------------------------+-----------------------------|
+| Forward   | fancy-joiner-join-forward  | fancy-joiner-absorb-forward  | fancy-joiner-split-forward  |
+| Backward  | fancy-joiner-join-backward | fancy-joiner-absorb-backward | fancy-joiner-split-backward |
 
 ** Joining
 :PROPERTIES:
@@ -30,11 +30,11 @@ They behave differently when you are in =shell-script-mode= (alias: =sh-mode=).
 :END:
 
 #+caption: Fancy-joining forward
-#+attr_html: :alt fj-join-forward :title No more typing semicolons :align center
+#+attr_html: :alt join-forward :title No more typing semicolons :align center
 [[./img/fj-join-forward.gif]]
 
 #+caption: Fancy-joining backward
-#+attr_html: :alt fj-join-backward :title No more typing semicolons :align center
+#+attr_html: :alt join-backward :title No more typing semicolons :align center
 [[./img/fj-join-backward.gif]]
 
 Keybindings that I use: {{{kbd(M-S-j)}}} and {{{kbd(M-j)}}} for backward and forward, respectively.\\
@@ -98,7 +98,7 @@ fun() {
 }
 #+end_src
 
-and that you’d like to fit it all in one line. If you go to the first line of the function and keep pressed the key for =fj-join-forward=, you’ll quickly see it turn into a single line.
+and that you’d like to fit it all in one line. If you go to the first line of the function and keep pressed the key for =fancy-joiner-join-forward=, you’ll quickly see it turn into a single line.
 # #+begin_src bash
 # fun() { ((42<21)) || { echo "Fancy Joiner is great!"; [[ "A" == "A" ]] && echo "use-package fancy-joiner"; case "$#" in 0) echo Hello ;; *) echo World; esac; echo "That’s it." ;}; if ((4>2)); then echo Hello; elif ((40<2)); then echo World; else :; fi; echo things & echo more things; echo less things; for num in 10 100 1000; do echo "${#num}"; done; [[ "Fancy Joiner is great" ]] && { (seq 3; echo "..."; echo "Get Fancy Joiner") | sed '$ s/$/ right now!/' ;} || { echo "Let’s check some pipes"; echo things | tr -d s | sed 's/$/y/'; echo "Let’s check some more pipes"; echo things | tr -d s | sed 's/$/y/' ;} ;}
 # #+end_src
@@ -121,7 +121,7 @@ fun() {
             sed 's/$/y/' ;} ;}
 #+end_src
 
-Hate this unreadable nest of echos and want everything spread out? That’s what =fj-split= does.
+Hate this unreadable nest of echos and want everything spread out? That’s what =fancy-joiner-split= does.
 
 ** Splitting
 :PROPERTIES:
@@ -129,11 +129,11 @@ Hate this unreadable nest of echos and want everything spread out? That’s what
 :END:
 
 #+caption: Fancy-splitting forward
-#+attr_html: :alt fj-split-forward :title No more deleting semicolons :align center
+#+attr_html: :alt split-forward :title No more deleting semicolons :align center
 [[./img/fj-split-forward.gif]]
 
 #+caption: Fancy-splitting backward
-#+attr_html: :alt fj-split-backward :title No more deleting semicolons :align center
+#+attr_html: :alt split-backward :title No more deleting semicolons :align center
 [[./img/fj-split-backward.gif]]
 
 Keybindings that I use: {{{kbd(C-S-j)}}} and {{{kbd(C-j)}}} for backward and forward, respectively.\\
@@ -178,11 +178,11 @@ But you can choose.
 :END:
 
 #+caption: Fancy-absorbing forward
-#+attr_html: :alt fj-absorb-forward :title Autodetection and removal of leading characters :align center
+#+attr_html: :alt absorb-forward :title Autodetection and removal of leading characters :align center
 [[./img/fj-absorb-forward.gif]]
 
 #+caption: Fancy-absorbing backward
-#+attr_html: :alt fj-absorb-backward :title Autodetection and removal of leading characters :align center
+#+attr_html: :alt absorb-backward :title Autodetection and removal of leading characters :align center
 [[./img/fj-absorb-backward.gif]]
 
 Keybindings that I use: {{{kbd(s-S-j)}}} and {{{kbd(s-j)}}} for backward and forward, respectively.\\
@@ -226,7 +226,7 @@ which could be continued to just this:
 ,* This is an org heading, and these are commented lines, and also lists.
 #+end_src
 
-Note: in =sh-mode=, when in commented lines, =fj-join= behaves like =fj-absorb=.
+Note: in =sh-mode=, when in commented lines, =fancy-joiner-join= behaves like =fancy-joiner-absorb=.
 
 * Installation
 :PROPERTIES:
@@ -252,15 +252,15 @@ Or you can keybind them directly as you wish.
 Example using the default keybindings from the fancy-joiner modes:
 #+begin_src emacs-lisp
 (use-package fancy-joiner
-  :bind* (([(meta     shift ?j)] . fj-join-backward)
-          ([(meta           ?j)] . fj-join-forward)
-          ([(super    shift ?j)] . fj-absorb-backward)
-          ([(super          ?j)] . fj-absorb-forward)))
+  :bind* (([(meta     shift ?j)] . fancy-joiner-join-backward)
+          ([(meta           ?j)] . fancy-joiner-join-forward)
+          ([(super    shift ?j)] . fancy-joiner-absorb-backward)
+          ([(super          ?j)] . fancy-joiner-absorb-forward)))
 
 (use-package sh-script
   :bind  (:map sh-mode-map
-          ([(control  shift ?j)] . fj-split-backward)
-          ([(control        ?j)] . fj-split-forward)))
+          ([(control  shift ?j)] . fancy-joiner-split-backward)
+          ([(control        ?j)] . fancy-joiner-split-forward)))
 #+end_src
 
 We have here:

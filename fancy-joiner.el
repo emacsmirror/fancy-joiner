@@ -85,7 +85,7 @@
   "This version of Fancy Joiner.")
 
 (defcustom fancy-joiner-leave-pipes-at-eol t
-  "In ‘sh-mode’, whether to leave pipes at end of line after an ‘fancy-joiner-split’.
+  "In ‘sh-mode’, whether to leave pipes at end of line after splitting.
 
 Suppose you have this piece of code:
         echo things | tr -d s | sed 's/$/y/'

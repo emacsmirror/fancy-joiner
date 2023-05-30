@@ -209,7 +209,9 @@ indented, in spite of a greater lag."
   :group 'fancy-joiner)
 
 
-;;;;; Main commands
+;;;;; Joining, absorbing, and splitting
+
+;;;;;; Main
 
 ;;;###autoload
 (defun fancy-joiner-join-forward ()
@@ -297,8 +299,7 @@ first part of a case-esac statement."
   (interactive)
   (fancy-joiner-split))
 
-
-;;;;; Core
+;;;;;; Meta
 
 (defun fancy-joiner-join (&optional bool)
   "Join lines autodetecting context. In ‘sh-mode’, deal with semicolons.
@@ -435,6 +436,8 @@ So it works best when using some nice indentation package such as
     ;; Other modes
     (_ (ignore))))
 
+;;;;;; Other
+
 (defun fancy-joiner-zap-up-to-space ()
   "Delete everything up to the next space, not included."
   (interactive)
@@ -445,8 +448,7 @@ So it works best when using some nice indentation package such as
                            (backward-char 1))
                          (point))))
 
-
-;;;; Helper functions
+;;;;;; Helper
 
 (defun fancy-joiner--fob (&optional f o b fl)
   "Forward F characters, open O lines, backward B characters.

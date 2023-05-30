@@ -59,30 +59,34 @@
 
 ;;; Code:
 ;;;; Libraries
-(require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’
+
+(require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-version’, ‘lm-homepage’
+
+
+;;;; Package metadata
+
+(defconst fancy-joiner--name "Fancy Joiner")
+
+(defconst fancy-joiner--dot-el
+  (format "%s.el" (file-name-sans-extension (eval-and-compile
+                                              (or load-file-name
+                                                  buffer-file-name)))))
+(defconst fancy-joiner--readme-org
+  (expand-file-name "README.org" (file-name-directory fancy-joiner--dot-el)))
+
+(defconst fancy-joiner--summary  (lm-summary  fancy-joiner--dot-el))
+(defconst fancy-joiner--version  (lm-version  fancy-joiner--dot-el))
+(defconst fancy-joiner--homepage (lm-homepage fancy-joiner--dot-el))
 
 
 ;;;; User options
 
 (defgroup fancy-joiner nil
-  (eval-when-compile
-    (lm-summary (or load-file-name buffer-file-name)))
+  (format "%s." fancy-joiner--summary)
   :group 'convenience
   :link  '(emacs-library-link :tag "Lisp file" "fancy-joiner.el")
-  :link  `(file-link :tag "README.org"
-                     ,(expand-file-name "README.org"
-                                        (file-name-directory
-                                         (or load-file-name
-                                             buffer-file-name))))
-  :link  `(url-link  :tag "Homepage"
-                     ,(format "%s-%s.html"
-                              "https://flandrew.srht.site/listful/sw-emacs"
-                              "fancy-joiner")))
-
-(defconst fancy-joiner-version
-  (eval-when-compile
-    (lm-version (or load-file-name buffer-file-name)))
-  "This version of Fancy Joiner.")
+  :link  `(file-link :tag "README.org" ,fancy-joiner--readme-org)
+  :link  `(url-link  :tag "Homepage"   ,fancy-joiner--homepage))
 
 (defcustom fancy-joiner-leave-pipes-at-eol t
   "In ‘sh-mode’, whether to leave pipes at end of line after splitting.

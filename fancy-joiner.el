@@ -514,6 +514,73 @@ to the beginning of the next line."
     (forward-line 1)))
 
 
+;;;;; See README
+
+;;;###autoload
+(defun fancy-joiner-see-readme (&optional heading narrow)
+  "Open fancy-joiner's README.org file.
+Search for the file in fancy-joiner.el's directory.
+
+If found, open it read-only.
+
+If optional argument HEADING is passed, try to navigate to the
+heading after opening it. HEADING should be a string.
+
+If optional argument NARROW is non-nil, narrow to that heading.
+This argument has no effect if HEADING is nil or not found.
+
+Examples:
+  (fancy-joiner-see-readme \"News\" t)
+  (fancy-joiner-see-readme \"Installation\")"
+  (interactive)
+  (let ((readme fancy-joiner--readme-org))
+    (if (file-exists-p readme)
+        (let ((pr (make-progress-reporter
+                   (format "Opening %s ... "
+                           (abbreviate-file-name readme)))))
+          (find-file-read-only readme)
+          (when heading
+            (fancy-joiner--goto-org-heading heading narrow))
+          (progress-reporter-done pr))
+      (message "Couldn't find %s's README.org" fancy-joiner--name))))
+
+(defun fancy-joiner--goto-org-heading (heading &optional narrow)
+  "Navigate to org HEADING and optionally NARROW to it."
+  (let* ((hrx (format "^[*]+ %s" heading))
+         (pos (save-match-data
+                (save-excursion
+                  (save-restriction
+                    (widen)
+                    (goto-char (point-max))
+                    (re-search-backward hrx nil t 1))))))
+    (when pos
+      (widen)
+      (goto-char pos)
+      (if (and narrow (fboundp 'org-narrow-to-subtree))
+          (org-narrow-to-subtree)
+        (recenter-top-bottom 1))
+      (when (fboundp 'outline-show-subtree)
+        (outline-show-subtree)))))
+
+
+;;;;; See News
+
+;;;###autoload
+(defun fancy-joiner-see-news ()
+  "See the News in fancy-joiner's README.org file."
+  (interactive)
+  (fancy-joiner-see-readme "News" 'narrow)
+  (let ((cmds '(outline-hide-subtree
+                outline-show-children
+                outline-next-heading
+                outline-show-subtree)))
+    (and (fboundp (nth 0 cmds))
+         (fboundp (nth 1 cmds))
+         (fboundp (nth 2 cmds))
+         (fboundp (nth 3 cmds))
+         (mapc #'funcall cmds))))
+
+
 ;;;; Wrapping up
 
 (provide 'fancy-joiner)

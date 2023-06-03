@@ -242,7 +242,9 @@ Having downloaded and installed the package and its dependencies, adapt the conf
   :commands (global-fancy-joiner-non-sh-mode
              global-fancy-joiner-sh-mode
              fancy-joiner-non-sh-mode
-             fancy-joiner-sh-mode)
+             fancy-joiner-sh-mode
+             fancy-joiner-see-news
+             fancy-joiner-see-readme)
   :config
   (global-fancy-joiner-non-sh-mode)
   (global-fancy-joiner-sh-mode))

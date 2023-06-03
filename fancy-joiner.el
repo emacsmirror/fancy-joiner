@@ -186,10 +186,25 @@ indented, in spite of a greater lag."
     (define-key map [(super         ?j)] 'fancy-joiner-absorb-forward)
     map))
 
+(defcustom fancy-joiner-non-sh-mode-lighter " fj"
+  "Mode line lighter for ‘fancy-joiner-non-sh-mode’.
+Either a string to display in the mode line when
+‘fancy-joiner-non-sh-mode’ is on, or nil to display nothing."
+  :group 'fancy-joiner
+  :type '(choice (string :tag "Lighter" :value " fj")
+                 (const  :tag "Nothing" nil)))
+
 ;;;###autoload
 (define-minor-mode fancy-joiner-non-sh-mode
-  "Enable keys for ‘fancy-joiner’ everywhere but in ‘sh-mode’."
-  nil " fj" fancy-joiner-non-sh-mode-map)
+  "Enable keys for ‘fancy-joiner’ outside ‘sh-mode’.
+Besides ‘sh-mode’, ‘dired-mode’ and ‘special-mode’ are also excluded.
+
+See also ‘fancy-joiner-non-sh-mode-lighter’ and
+ ‘global-fancy-joiner-non-sh-mode’."
+  :init-value nil
+  :lighter fancy-joiner-non-sh-mode-lighter
+  :keymap  fancy-joiner-non-sh-mode-map
+  :group  'fancy-joiner)
 
 (defun fancy-joiner--turn-on-non-sh-mode ()
   "Enable ‘fancy-joiner-non-sh-mode’ globally."
@@ -216,10 +231,23 @@ indented, in spite of a greater lag."
     (define-key map [(control       ?j)] 'fancy-joiner-split-forward)
     map))
 
+(defcustom fancy-joiner-sh-mode-lighter " fj"
+  "Mode line lighter for ‘fancy-joiner-sh-mode’.
+Either a string to display in the mode line when
+‘fancy-joiner-sh-mode’ is on, or nil to display nothing."
+  :group 'fancy-joiner
+  :type '(choice (string :tag "Lighter" :value " fj")
+                 (const  :tag "Nothing" nil)))
+
 ;;;###autoload
 (define-minor-mode fancy-joiner-sh-mode
-  "Enable keys for ‘fancy-joiner’ in ‘sh-mode’."
-  nil " fj" fancy-joiner-sh-mode-map)
+  "Enable keys for ‘fancy-joiner’ outside ‘sh-mode’.
+See also ‘fancy-joiner-sh-mode-lighter’ and
+ ‘global-fancy-joiner-sh-mode’."
+  :init-value nil
+  :lighter fancy-joiner-sh-mode-lighter
+  :keymap  fancy-joiner-sh-mode-map
+  :group  'fancy-joiner)
 
 (defun fancy-joiner--turn-on-sh-mode ()
   "Enable ‘fancy-joiner-sh-mode’ globally."

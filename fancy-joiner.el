@@ -102,7 +102,7 @@
 (defconst fancy-joiner--homepage (lm-homepage fancy-joiner--dot-el))
 
 
-;;;; User options
+;;;; Customizable variables
 
 (defgroup fancy-joiner nil
   (format "%s." fancy-joiner--summary)

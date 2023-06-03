@@ -66,6 +66,26 @@
 (require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-version’, ‘lm-homepage’
 
 
+;;;; Obsolete symbols
+
+(let ((new 'fancy-joiner)
+      (old 'fj)
+      (ver "1.0"))
+  (mapc (lambda (sym) (define-obsolete-variable-alias
+                   (intern (format "%s-%s" old sym))
+                   (intern (format "%s-%s" new sym)) ver))
+        '(leave-pipes-at-eol
+          aggressive-indent-when-split-backward-in-sh-mode
+          aggressive-indent-when-split-forward-in-sh-mode))
+  (mapc (lambda (sym) (define-obsolete-function-alias
+                   (intern (format "%s-%s" old sym))
+                   (intern (format "%s-%s" new sym)) ver))
+        '(zap-up-to-space
+          join-forward    join-backward    join
+          split-forward   split-backward   split
+          absorb-forward  absorb-backward)))
+
+
 ;;;; Package metadata
 
 (defconst fancy-joiner--name "Fancy Joiner")

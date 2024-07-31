@@ -117,17 +117,17 @@
   "In ‘sh-mode’, whether to leave pipes at end of line after splitting.
 
 Suppose you have this piece of code:
-        echo things | tr -d s | sed 's/$/y/'
+        echo things | tr -d s | sed s/$/y/
 
 If non-nil, after fancy-joiner-splitting your code looks like this:
         echo things |
             tr -d s |
-            sed 's/$/y/'
+            sed s/$/y/
 
 If nil, after fancy-joiner-splitting your code looks like this:
         echo things \\
             | tr -d s \\
-            | sed 's/$/y/'
+            | sed s/$/y/
 
 Although the latter seems to be more popular, the author prefers
 the former, and believes that the latter’s popularity is mostly due

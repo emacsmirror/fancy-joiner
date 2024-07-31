@@ -6,7 +6,7 @@
 ;;---------------------------------------------------------------------------
 ;; Author:            flandrew
 ;; Created:           2021-06-14
-;; Version:           1.0
+;; Version:           1.0.1-git2024.08.01
 ;; Homepage:          <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:          convenience, tools, editing, outlines
 ;; Package-Requires:  ((emacs "25.1"))
@@ -71,12 +71,14 @@
 (let ((new 'fancy-joiner)
       (old 'fj)
       (ver "1.0"))
+
   (mapc (lambda (sym) (define-obsolete-variable-alias
                    (intern (format "%s-%s" old sym))
                    (intern (format "%s-%s" new sym)) ver))
         '(leave-pipes-at-eol
           aggressive-indent-when-split-backward-in-sh-mode
           aggressive-indent-when-split-forward-in-sh-mode))
+
   (mapc (lambda (sym) (define-obsolete-function-alias
                    (intern (format "%s-%s" old sym))
                    (intern (format "%s-%s" new sym)) ver))

@@ -65,7 +65,7 @@
 ;;; Code:
 ;;;; Libraries
 
-(require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-version’, ‘lm-homepage’
+(require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-homepage’, ‘lm-version’, ‘lm-header’
 
 
 ;;;; Obsolete symbols
@@ -92,18 +92,20 @@
 
 ;;;; Package metadata
 
-(defconst fancy-joiner--name "Fancy Joiner")
+(defvar fancy-joiner--name "Fancy Joiner")
 
-(defconst fancy-joiner--dot-el
+(defvar fancy-joiner--dot-el
   (format "%s.el" (file-name-sans-extension (eval-and-compile
                                               (or load-file-name
                                                   buffer-file-name)))))
-(defconst fancy-joiner--readme-org
+(defvar fancy-joiner--readme-org
   (expand-file-name "README.org" (file-name-directory fancy-joiner--dot-el)))
 
-(defconst fancy-joiner--summary  (lm-summary  fancy-joiner--dot-el))
-(defconst fancy-joiner--version  (lm-version  fancy-joiner--dot-el))
-(defconst fancy-joiner--homepage (lm-homepage fancy-joiner--dot-el))
+(defvar fancy-joiner--summary  (lm-summary   fancy-joiner--dot-el))
+(defvar fancy-joiner--homepage (lm-homepage  fancy-joiner--dot-el))
+(defvar fancy-joiner--version  (lm-with-file fancy-joiner--dot-el
+                                 (or (lm-header "package-version")
+                                     (lm-version))))
 
 
 ;;;; Customizable variables

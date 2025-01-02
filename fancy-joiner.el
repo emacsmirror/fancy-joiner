@@ -541,11 +541,7 @@ If optional argument HEADING is passed, try to navigate to the
 heading after opening it. HEADING should be a string.
 
 If optional argument NARROW is non-nil, narrow to that heading.
-This argument has no effect if HEADING is nil or not found.
-
-Examples:
-  (fancy-joiner-see-readme \"News\" t)
-  (fancy-joiner-see-readme \"Installation\")"
+This argument has no effect if HEADING is nil or not found."
   (interactive)
   (let ((readme fancy-joiner--readme-org))
     (if (file-exists-p readme)
@@ -574,7 +570,11 @@ Examples:
           (org-narrow-to-subtree)
         (recenter-top-bottom 1))
       (when (fboundp 'outline-show-subtree)
-        (outline-show-subtree)))))
+        (outline-show-subtree))
+      (when (fboundp 'org-flag-drawer)
+        (save-excursion
+          (forward-line 1)
+          (org-flag-drawer t))))))
 
 
 ;;;;; See News
@@ -584,10 +584,14 @@ Examples:
   "See the News in fancy-joiner's README.org file."
   (interactive)
   (fancy-joiner-see-readme "News" 'narrow)
+  (fancy-joiner--display-org-subtree))
+
+(defun fancy-joiner--display-org-subtree ()
+  "Selectively display org subtree."
   (let ((cmds '(outline-hide-subtree
                 outline-show-children
                 outline-next-heading
-                outline-show-subtree)))
+                outline-show-branches)))
     (and (fboundp (nth 0 cmds))
          (fboundp (nth 1 cmds))
          (fboundp (nth 2 cmds))

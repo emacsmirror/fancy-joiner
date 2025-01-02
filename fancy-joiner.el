@@ -72,18 +72,18 @@
 
 (let ((new 'fancy-joiner)
       (old 'fj)
-      (ver "1.0"))
+      (ver "1.0.0"))
 
   (mapc (lambda (sym) (define-obsolete-variable-alias
-                   (intern (format "%s-%s" old sym))
-                   (intern (format "%s-%s" new sym)) ver))
+                        (intern (format "%s-%s" old sym))
+                        (intern (format "%s-%s" new sym)) ver))
         '(leave-pipes-at-eol
           aggressive-indent-when-split-backward-in-sh-mode
           aggressive-indent-when-split-forward-in-sh-mode))
 
   (mapc (lambda (sym) (define-obsolete-function-alias
-                   (intern (format "%s-%s" old sym))
-                   (intern (format "%s-%s" new sym)) ver))
+                        (intern (format "%s-%s" old sym))
+                        (intern (format "%s-%s" new sym)) ver))
         '(zap-up-to-space
           join-forward    join-backward    join
           split-forward   split-backward   split

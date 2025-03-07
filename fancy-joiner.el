@@ -138,8 +138,7 @@ the former, and believes that the latter’s popularity is mostly due
 to people not knowing that pipes can be left alone just fine at the
 end of the line."
   :package-version '(fancy-joiner "1.0.0")
-  :group 'fancy-joiner
-  :type  'boolean)
+  :type 'boolean)
 
 (defcustom fancy-joiner-aggressive-indent-when-split-backward-in-sh-mode nil
   "If ‘aggressive-indent-mode’ is installed, when non-nil, force indent.
@@ -155,8 +154,7 @@ so this option is probably only useful if you often hold down the
 key to split larger chunks of texts and prefer to make sure it gets
 indented, in spite of a greater lag."
   :package-version '(fancy-joiner "1.0.0")
-  :group 'fancy-joiner
-  :type  'boolean)
+  :type 'boolean)
 
 (defcustom fancy-joiner-aggressive-indent-when-split-forward-in-sh-mode nil
   "If ‘aggressive-indent-mode’ is installed, when non-nil, force indent.
@@ -172,8 +170,7 @@ so this option is probably only useful if you often hold down the
 key to split larger chunks of texts and prefer to make sure it gets
 indented, in spite of a greater lag."
   :package-version '(fancy-joiner "1.0.0")
-  :group 'fancy-joiner
-  :type  'boolean)
+  :type 'boolean)
 
 
 ;;;; Commands
@@ -200,7 +197,6 @@ indented, in spite of a greater lag."
 Either a string to display in the mode line when
 ‘fancy-joiner-non-sh-mode’ is on, or nil to display nothing."
   :package-version '(fancy-joiner "1.0.0")
-  :group 'fancy-joiner
   :type '(choice (string :tag "Lighter" :value " fj")
                  (const  :tag "Nothing" nil)))
 
@@ -213,8 +209,7 @@ See also ‘fancy-joiner-non-sh-mode-lighter’ and
  ‘global-fancy-joiner-non-sh-mode’."
   :init-value nil
   :lighter fancy-joiner-non-sh-mode-lighter
-  :keymap  fancy-joiner-non-sh-mode-map
-  :group  'fancy-joiner)
+  :keymap  fancy-joiner-non-sh-mode-map)
 
 (defun fancy-joiner--turn-on-non-sh-mode ()
   "Enable ‘fancy-joiner-non-sh-mode’ globally."
@@ -225,8 +220,7 @@ See also ‘fancy-joiner-non-sh-mode-lighter’ and
 
 ;;;###autoload
 (define-globalized-minor-mode global-fancy-joiner-non-sh-mode
-  fancy-joiner-non-sh-mode  fancy-joiner--turn-on-non-sh-mode
-  :group 'fancy-joiner)
+  fancy-joiner-non-sh-mode  fancy-joiner--turn-on-non-sh-mode)
 
 
 ;;;;;; sh
@@ -246,7 +240,6 @@ See also ‘fancy-joiner-non-sh-mode-lighter’ and
 Either a string to display in the mode line when
 ‘fancy-joiner-sh-mode’ is on, or nil to display nothing."
   :package-version '(fancy-joiner "1.0.0")
-  :group 'fancy-joiner
   :type '(choice (string :tag "Lighter" :value " fj")
                  (const  :tag "Nothing" nil)))
 
@@ -257,8 +250,7 @@ See also ‘fancy-joiner-sh-mode-lighter’ and
  ‘global-fancy-joiner-sh-mode’."
   :init-value nil
   :lighter fancy-joiner-sh-mode-lighter
-  :keymap  fancy-joiner-sh-mode-map
-  :group  'fancy-joiner)
+  :keymap  fancy-joiner-sh-mode-map)
 
 (defun fancy-joiner--turn-on-sh-mode ()
   "Enable ‘fancy-joiner-sh-mode’ globally."
@@ -267,8 +259,7 @@ See also ‘fancy-joiner-sh-mode-lighter’ and
 
 ;;;###autoload
 (define-globalized-minor-mode global-fancy-joiner-sh-mode
-  fancy-joiner-sh-mode  fancy-joiner--turn-on-sh-mode
-  :group 'fancy-joiner)
+  fancy-joiner-sh-mode  fancy-joiner--turn-on-sh-mode)
 
 
 ;;;;; Joining, absorbing, and splitting

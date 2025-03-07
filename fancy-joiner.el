@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-14
-;; Updated:   2025-01-02
+;; Updated:   2025-03-07
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:  convenience, tools, editing, outlines
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.1
+;; Package-Version:  1.0.1.1-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -396,7 +396,7 @@ So it works best when using some nice indentation package such as
             (sc×2•  (looking-back ";;"     (line-beginning-position)))
             (•sc×2  (looking-at " *;;"))
             (•|&    (looking-at " *[|&]"))
-            (word  `("do" "elif" "else" "if" "in" "then"))
+            (word  '("do" "elif" "else" "if" "in" "then"))
             (wd•    (looking-back (regexp-opt word 'words)
                                   (line-beginning-position))))
 

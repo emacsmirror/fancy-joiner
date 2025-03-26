@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-14
-;; Updated:   2025-03-07
+;; Updated:   2025-03-26
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:  convenience, tools, editing, outlines
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.1.1
+;; Package-Version:  1.0.2-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -31,8 +31,11 @@
 ;;; Commentary:
 ;;
 ;; Fancy Joiner helps you join (and split) lines of text or code in
-;; intelligent ways. It's particularly well-suited for use in shell-script
-;; and org modes.
+;; intelligent ways. It's particularly well-suited for shell-script-mode
+;; and org-mode.
+;;
+;; As you join or split lines in shell-script-mode, Fancy Joiner automatically
+;; adds or removes semicolons as needed, among other tricks.
 ;;
 ;;;; For all the details, please do see the README
 ;;

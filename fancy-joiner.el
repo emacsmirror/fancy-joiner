@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-14
-;; Updated:   2025-03-26
+;; Updated:   2025-05-03
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:  convenience, tools, editing, outlines
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.2
+;; Package-Version:  1.0.2.1-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -57,7 +57,7 @@
 ;; Function ‘fancy-joiner-zap-up-to-space’ was adapted from misc.el's
 ;; ‘zap-up-to-char’.
 ;;
-;; About misc.el:
+;; misc.el
 ;;   SPDX-FileCopyrightText:  © Free Software Foundation, Inc.
 ;;   SPDX-License-Identifier: GPL-3.0-or-later
 ;;

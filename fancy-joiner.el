@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-14
-;; Updated:   2025-05-03
+;; Updated:   2025-06-11
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:  convenience, tools, editing, outlines
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.2.1
+;; Package-Version:  1.0.3-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -189,10 +189,10 @@ indented, in spite of a greater lag."
 
 (defvar fancy-joiner-non-sh-mode-map
   (let ((map (make-sparse-keymap)))
-    (define-key map [(meta    shift ?j)] 'fancy-joiner-join-backward)
-    (define-key map [(meta          ?j)] 'fancy-joiner-join-forward)
-    (define-key map [(super   shift ?j)] 'fancy-joiner-absorb-backward)
-    (define-key map [(super         ?j)] 'fancy-joiner-absorb-forward)
+    (define-key map [(meta    shift ?j)] #'fancy-joiner-join-backward)
+    (define-key map [(meta          ?j)] #'fancy-joiner-join-forward)
+    (define-key map [(super   shift ?j)] #'fancy-joiner-absorb-backward)
+    (define-key map [(super         ?j)] #'fancy-joiner-absorb-forward)
     map))
 
 (defcustom fancy-joiner-non-sh-mode-lighter " fj"
@@ -230,12 +230,12 @@ See also ‘fancy-joiner-non-sh-mode-lighter’ and
 
 (defvar fancy-joiner-sh-mode-map
   (let ((map (make-sparse-keymap)))
-    (define-key map [(meta    shift ?j)] 'fancy-joiner-join-backward)
-    (define-key map [(meta          ?j)] 'fancy-joiner-join-forward)
-    (define-key map [(super   shift ?j)] 'fancy-joiner-absorb-backward)
-    (define-key map [(super         ?j)] 'fancy-joiner-absorb-forward)
-    (define-key map [(control shift ?j)] 'fancy-joiner-split-backward)
-    (define-key map [(control       ?j)] 'fancy-joiner-split-forward)
+    (define-key map [(meta    shift ?j)] #'fancy-joiner-join-backward)
+    (define-key map [(meta          ?j)] #'fancy-joiner-join-forward)
+    (define-key map [(super   shift ?j)] #'fancy-joiner-absorb-backward)
+    (define-key map [(super         ?j)] #'fancy-joiner-absorb-forward)
+    (define-key map [(control shift ?j)] #'fancy-joiner-split-backward)
+    (define-key map [(control       ?j)] #'fancy-joiner-split-forward)
     map))
 
 (defcustom fancy-joiner-sh-mode-lighter " fj"

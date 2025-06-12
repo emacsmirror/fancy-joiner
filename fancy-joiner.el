@@ -194,9 +194,9 @@ See also ‘fancy-joiner-non-sh-mode-lighter’ and
 
 (defun fancy-joiner--turn-on-non-sh-mode ()
   "Enable ‘fancy-joiner-non-sh-mode’ globally."
-  (or (derived-mode-p #'sh-mode)
-      (derived-mode-p #'dired-mode)
-      (derived-mode-p #'special-mode)
+  (or (derived-mode-p 'sh-mode)
+      (derived-mode-p 'dired-mode)
+      (derived-mode-p 'special-mode)
       (fancy-joiner-non-sh-mode)))
 
 ;;;###autoload
@@ -235,7 +235,7 @@ See also ‘fancy-joiner-sh-mode-lighter’ and
 
 (defun fancy-joiner--turn-on-sh-mode ()
   "Enable ‘fancy-joiner-sh-mode’ globally."
-  (when (derived-mode-p #'sh-mode)
+  (when (derived-mode-p 'sh-mode)
     (fancy-joiner-sh-mode)))
 
 ;;;###autoload

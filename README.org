@@ -304,7 +304,7 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
-** 1.0.4 (unreleased — not yet tagged)
+** 1.0.4
 *** Symbols obsoleted in =1.0.0= have been removed
 *** Small minor improvements
 ** 1.0.0

@@ -9,7 +9,7 @@
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:  convenience, tools, editing, outlines
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.4-git
+;; Package-Version:  1.0.4
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
